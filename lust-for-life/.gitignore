@@ -1,0 +1,5 @@
+work/
+tracks/
+renders/
+__pycache__/
+session.json

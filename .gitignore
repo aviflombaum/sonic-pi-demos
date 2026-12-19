@@ -1,0 +1,14 @@
+.DS_Store
+.ruby-lsp/
+.ruff_cache/
+
+# Keep source recordings, stems and mixdowns local.
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aif
+*.aiff
+*.ogg
+*.mp4
+*.mov

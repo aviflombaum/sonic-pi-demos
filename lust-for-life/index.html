@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1" />
+  <title>Lust for Life · Remix desk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --key: #cefa60;
+      --border: 1px solid #ffffff18;
+      --mute: #aeafb7;
+      --lab: 300px;
+      --mono: ui-monospace, Menlo, monospace;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1900px;
+      background: #111214;
+      color: #f6f6f7;
+      font:
+        14px system-ui,
+        sans-serif;
+      padding: 30px clamp(14px, 3.4vw, 72px);
+    }
+    header,
+    nav,
+    .flex,
+    .strip,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin-bottom: 26px;
+    }
+    h1 {
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.055em;
+      margin: 5px 0 0;
+    }
+    .spacer {
+      flex: 1;
+    }
+    small {
+      font: 12px var(--mono);
+      letter-spacing: 0.08em;
+      color: var(--mute);
+    }
+    b {
+      color: var(--key);
+      font-weight: 500;
+    }
+    button,
+    a,
+    select {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      font: 500 13px system-ui;
+      color: inherit;
+      text-decoration: none;
+      background: #27292e;
+      border: var(--border);
+      padding: 0 12px;
+      height: 36px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    button:hover,
+    a:hover,
+    select:hover {
+      background: #383b42;
+    }
+    button:disabled {
+      cursor: wait;
+      opacity: 0.58;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--key);
+      outline-offset: 2px;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    #play {
+      background: var(--key);
+      color: #101411;
+      width: 99px;
+      font-weight: 650;
+    }
+    #play:hover {
+      background: #dfff8b;
+    }
+    nav {
+      border: var(--border);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      background: #1d1e22;
+      padding: 16px;
+      gap: 8px;
+    }
+    #time {
+      font: 21px var(--mono);
+      letter-spacing: -0.04em;
+      margin-left: 9px;
+    }
+    #bar {
+      color: var(--mute);
+      font: 13px var(--mono);
+      min-width: 82px;
+    }
+    nav button[aria-pressed="true"],
+    .solo[aria-pressed="true"] {
+      background: var(--key);
+      color: #131411;
+    }
+    #desk {
+      overflow: auto;
+      border: var(--border);
+      border-radius: 0 0 12px 12px;
+    }
+    #sheet {
+      min-width: calc(var(--lab) + 760px);
+      position: relative;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: var(--lab) 1fr;
+      background: #18191d;
+    }
+    .row + .row {
+      border-top: var(--border);
+    }
+    .strip {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      display: grid;
+      gap: 7px;
+      padding: 11px 15px;
+      background: #202125;
+      border-right: var(--border);
+      border-left: 3px solid var(--color, transparent);
+    }
+    .strip strong {
+      font-size: 14px;
+      font-weight: 550;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .strip button {
+      width: 27px;
+      height: 26px;
+      padding: 0;
+      font: 600 12px var(--mono);
+      border-radius: 5px;
+      background: #34363c;
+    }
+    .strip button:hover {
+      filter: brightness(1.25);
+    }
+    .strip .cut[aria-pressed="true"],
+    .strip .mute[aria-pressed="true"] {
+      background: #f48273;
+      color: #170602;
+    }
+    .strip .flex {
+      gap: 5px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    input {
+      font: 12px var(--mono);
+      border: 0;
+    }
+    input[type="range"] {
+      flex: 1;
+      width: 55px;
+      min-width: 0;
+      margin: 0;
+      accent-color: var(--color);
+      cursor: pointer;
+    }
+    output {
+      min-width: 54px;
+      text-align: right;
+      font: 12px var(--mono);
+      color: #dedfe5;
+    }
+    input[type="number"] {
+      background: #141518;
+      border-radius: 4px;
+      text-align: right;
+      color: #ededf0;
+      width: 57px;
+      padding: 4px;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      width: 100%;
+      cursor: crosshair;
+    }
+    .wave {
+      position: relative;
+      background:
+        linear-gradient(90deg, #ffffff10 1px, transparent 1px) 0 0/6.25% 100%,
+        linear-gradient(90deg, #ffffff04 50%, transparent 50%) 0 0/25% 100%;
+    }
+    .quiet canvas {
+      opacity: 0.16;
+    }
+    .quiet strong {
+      color: var(--mute);
+    }
+    #parts {
+      display: flex;
+    }
+    #parts button {
+      display: block;
+      border-radius: 0;
+      border: 0;
+      border-left: var(--border);
+      padding: 0 3px;
+      text-align: left;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      height: 38px;
+    }
+    #parts button.current {
+      background: #38432c;
+      color: var(--key);
+      box-shadow: inset 0 -2px var(--key);
+    }
+    #ruler {
+      display: flex;
+      height: 25px;
+      align-items: center;
+      cursor: crosshair;
+    }
+    #ruler span {
+      width: 6.25%;
+      font: 11px var(--mono);
+      padding-left: 5px;
+      color: var(--mute);
+    }
+    #overlay {
+      position: absolute;
+      inset: 38px 0 0 var(--lab);
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    #cursor {
+      position: absolute;
+      width: 1px;
+      background: white;
+      height: 100%;
+    }
+    #cursor:before {
+      content: "";
+      position: absolute;
+      border: 6px solid transparent;
+      border-top: 8px solid white;
+      left: -5.5px;
+    }
+    #range {
+      position: absolute;
+      background: #c8fc5b0b;
+      border-inline: 1px solid #c8fc5b66;
+      height: 100%;
+    }
+    footer {
+      color: var(--mute);
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    #status {
+      color: var(--key);
+      font: 12px var(--mono);
+    }
+    @media (max-width: 800px) {
+      :root {
+        --lab: 220px;
+      }
+      .strip {
+        padding: 8px;
+      }
+      .strip input[type="number"] {
+        width: 49px;
+      }
+      .strip output {
+        min-width: 44px;
+        font-size: 10px;
+      }
+      nav {
+        padding: 10px;
+      }
+      #desk {
+        max-height: 65vh;
+      }
+      .row:first-child {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+      }
+      header {
+        margin-bottom: 16px;
+      }
+      header div:first-child {
+        width: 100%;
+      }
+      #part {
+        max-width: 147px;
+      }
+      body {
+        padding-top: 18px;
+      }
+    }
+    @media (max-width: 550px) {
+      .strip {
+        position: relative;
+      }
+      nav .spacer {
+        display: none;
+      }
+      #time {
+        font-size: 17px;
+      }
+      #bar {
+        min-width: 68px;
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <small><b>V3</b> &nbsp; IGGY POP &nbsp; / &nbsp; TECH HOUSE</small>
+      <h1>Lust for Life</h1>
+    </div>
+    <div class="spacer"></div>
+    <button id="reset">Reset mix</button>
+    <a
+      download
+      href="renders/V3.mp3"
+      >V3 MP3</a
+    >
+    <button
+      id="bounce"
+      disabled>
+      Section WAV
+    </button>
+    <button
+      id="export"
+      disabled>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>Export WAV
+    </button>
+  </header>
+  <nav>
+    <button
+      aria-label="Return to start"
+      id="home">
+      <svg viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z" /></svg>
+    </button>
+    <button
+      id="play"
+      disabled>
+      Load
+    </button>
+    <span id="time">0:00.0</span><span id="bar">Bar 1.1</span>
+    <div class="spacer"></div>
+    <small>124 BPM · 4/4</small>
+    <select
+      id="part"
+      aria-label="Jump to section"></select>
+    <button
+      id="click"
+      aria-pressed="false"
+      title="Monitor only · not exported">
+      Click
+    </button>
+    <button
+      id="loop"
+      aria-pressed="false">
+      <svg viewBox="0 0 24 24">
+        <path d="m15 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v2m6 10-4-4 4-4m-4 4h12a4 4 0 0 0 4-4v-2" /></svg
+      >Loop
+    </button>
+  </nav>
+  <main id="desk">
+    <div id="sheet">
+      <div class="row">
+        <div class="strip"><small>TRACKS &nbsp; / &nbsp; 04:07.7</small></div>
+        <div>
+          <div id="parts"></div>
+          <div id="ruler"></div>
+        </div>
+      </div>
+      <div id="overlay">
+        <div
+          id="range"
+          hidden></div>
+        <div id="cursor"></div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <span
+      id="status"
+      role="status"
+      >Loading session…</span
+    >
+    <div class="spacer"></div>
+    <span
+      >Space to play · Select a section then use Cut to silence a track there · Click stays out of
+      exports</span
+    >
+  </footer>
+  <script
+    type="module"
+    src="desk.js"></script>
+</html>
